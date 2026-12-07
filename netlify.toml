@@ -1,0 +1,12 @@
+[build]
+  publish = "public"
+  command = "echo 'KAOS menu ready'"
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/menu-defaults.json"]
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

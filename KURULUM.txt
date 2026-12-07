@@ -1,0 +1,6 @@
+KAOS BÜFE — Netlify kurulum
+1. ZIP dosyasını açın. Projenin tamamını bir Git deposuna yükleyin ve Netlify üzerinden Import an existing project ile bağlayın. Sadece public klasörünü Drop ile yüklemek yönetim fonksiyonunu kurmaz.
+2. Netlify ortam değişkenlerinde KAOS_ADMIN_PASSWORD adında en az 12 karakterli güçlü, benzersiz bir şifre tanımlayın (Functions kapsamı). Yeniden deploy edin.
+3. Site adresi müşteri menüsüdür. /#yonetim yönetim ekranıdır. Kaydetme sunucuda şifreyle doğrulanır. Yönetim ekranı görüntülenebilir, ancak şifresiz değişiklik yapılamaz.
+4. Bir ürün ekleyip kaydedin, başka cihazda menüyü kontrol edin. Fotoğraflar JPEG olarak küçültülür; toplam kayıt boyutu 4 MB ile sınırlıdır. Çok sayıda fotoğraf için ayrı dosya depolama altyapısı gerekebilir.
+5. QR kodu yalnızca doğrulanmış canlı site adresinden oluşturun.

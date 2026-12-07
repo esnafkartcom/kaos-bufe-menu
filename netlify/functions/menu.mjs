@@ -1,0 +1,9 @@
+import {getStore} from '@netlify/blobs';
+import {createHash,timingSafeEqual} from 'node:crypto';
+import defaults from './menu-defaults.json' with { type: 'json' };
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+const hash=s=>createHash('sha256').update(s).digest();
+const str=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
+const image=s=>s===''||(typeof s==='string'&&s.length<=500000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s));
+const valid=m=>Array.isArray(m)&&m.length<=50&&new Set(m.map(c=>c?.id)).size===m.length&&m.every(c=>c&&str(c.id,80)&&/^[a-zA-Z0-9-]+$/.test(c.id)&&str(c.title,120)&&image(c.image)&&typeof c.sized==='boolean'&&Array.isArray(c.items)&&c.items.length<=200&&c.items.every(p=>p&&str(p.id,80)&&str(p.name,160)&&image(p.image)&&typeof p.hidden==='boolean'&&p.prices&&Object.keys(p.prices).length>0&&Object.entries(p.prices).every(([k,v])=>(c.sized?['kucuk','buyuk']:['tek']).includes(k)&&typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100000)));
+export default async function(req){try{const store=getStore({name:'kaos-menu-v2',consistency:'strong'});if(req.method==='GET')return reply({menu:await store.get('menu',{type:'json'})||defaults});if(req.method!=='PUT')return reply({error:'İşlem geçersiz.'},405);const pw=process.env.KAOS_ADMIN_PASSWORD;if(!pw||pw.length<12)return reply({error:'Yönetim şifresi ayarlanmadı.'},503);const raw=await req.text();if(raw.length>4000000)return reply({error:'Menü çok büyük. Görsel sayısını azaltın.'},413);const b=JSON.parse(raw);if(typeof b.password!=='string'||!timingSafeEqual(hash(pw),hash(b.password)))return reply({error:'Şifre yanlış.'},401);if(!valid(b.menu))return reply({error:'Menü bilgileri geçersiz.'},400);await store.setJSON('menu',b.menu);return reply({ok:true});}catch(e){return reply({error:'Sunucu işlemi tamamlayamadı.'},500)}}
